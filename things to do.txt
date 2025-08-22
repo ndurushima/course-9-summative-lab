@@ -1,0 +1,5 @@
+pipfile
+pipfile LOCK
+.flaskenv
+api.py
+.venv
