@@ -1,6 +1,6 @@
 from flask import Flask, Blueprint, jsonify, request
 from .models import (
-    WorkoutSchema, WorkoutDetailsSchema, ExerciseDetailsSchema, ExerciseSchema, WorkoutExerciseSchema, WorkoutExerciseWithExerciseSchema, Workout, Exercise, db
+    WorkoutSchema, WorkoutDetailsSchema, ExerciseDetailsSchema, ExerciseSchema, WorkoutExerciseSchema, WorkoutExercise, WorkoutExerciseWithExerciseSchema, Workout, Exercise, db
 )
 
 api_bp = Blueprint('api', __name__)
@@ -81,3 +81,29 @@ def delete_exercise(exercise_id):
     db.session.delete(exercise)
     db.session.commit()
     return jsonify({"message": "Exercise deleted"}), 200
+
+
+@api_bp.post('/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises')
+def add_exercise_to_workout(workout_id, exercise_id):
+
+    exercise = Exercise.query.get_or_404(exercise_id)
+    workout = Workout.query.get_or_404(workout_id)
+
+    payload = request.get_json() or {}
+
+    fields = workout_exercise_schema.load({
+        "reps": payload.get("reps"),
+        "sets": payload.get("sets"),
+        "duration": payload.get("duration"),
+    })
+
+    we = WorkoutExercise(
+        workout_id=workout.id,
+        exercise_id=exercise.id,
+        **fields
+    )
+    db.session.add(we)
+    db.session.commit()
+
+    data = workout_exercise_with_exercise_schema.dump(we)
+    return jsonify(data), 201
