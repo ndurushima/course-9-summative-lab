@@ -44,7 +44,7 @@ class Workout(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, nullable=False, default=date.today) 
     duration_minutes = db.Column(db.Integer, nullable=False)
-    notes = db.Column(db.text)
+    notes = db.Column(db.Text)
 
     __table_args__ = (
         CheckConstraint("duration_minutes >= 0", name="ck_duration_minutes_positive"),

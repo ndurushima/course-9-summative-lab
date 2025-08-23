@@ -5,6 +5,7 @@ python_version = "3.12"
 flask = "*"
 sqlalchemy = "*"
 marshmallow = "*"
+flask-migrate = "*"
 
 [dev-packages]
 pytest = "*"
