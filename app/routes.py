@@ -41,14 +41,7 @@ def create_workout():
 
 @api_bp.delete('/workouts/<int:workout_id>')
 def delete_workout(workout_id):
-    """
-    Delete a workout.
-    Stretch: also delete associated WorkoutExercises (if cascade not configured).
-    """
     workout = Workout.query.get_or_404(workout_id)
-
-    # Stretch goal safeguard if cascade isn't configured on the relationship:
-    WorkoutExercise.query.filter_by(workout_id=workout.id).delete(synchronize_session=False)
 
     db.session.delete(workout)
     db.session.commit()
