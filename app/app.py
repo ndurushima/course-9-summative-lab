@@ -12,6 +12,8 @@ migrate = Migrate(app, db)
 
 # from . import models
 # Define Routes here
+from .routes import api_bp
+app.register_blueprint(api_bp)
 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)

@@ -71,7 +71,7 @@ def create_exercise():
     db.session.add(e)
     db.session.commit()
 
-    return jsonify(workout_schema.dump(e)), 201
+    return jsonify(exercise_schema.dump(e)), 201
 
 
 @api_bp.delete('/exercises/<int:exercise_id>')
@@ -94,8 +94,10 @@ def add_exercise_to_workout(workout_id, exercise_id):
     fields = workout_exercise_schema.load({
         "reps": payload.get("reps"),
         "sets": payload.get("sets"),
-        "duration": payload.get("duration"),
-    })
+        "duration_seconds": payload.get("duration_seconds"),
+    },
+    partial=("workout_id", "exercise_id"),
+    )
 
     we = WorkoutExercise(
         workout_id=workout.id,

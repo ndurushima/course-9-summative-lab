@@ -18,11 +18,11 @@ class WorkoutExercise(db.Model):
 
     __table_args__ = (
         CheckConstraint("reps IS NULL OR reps >= 0", name="ck_we_reps_nonneg"),
-        CheckConstraint("sets IS NULL OR reps >= 0", name="ck_we_sets_nonneg"),
+        CheckConstraint("sets IS NULL OR sets >= 0", name="ck_we_sets_nonneg"),
     )
 
-    workout = db.relationship("Workouts", back_populates="workout_exercises")
-    exercise = db.relationship("Exercises", back_populates="workout_exercises", viewonly=True)
+    workout = db.relationship("Workout", back_populates="workout_exercises")
+    exercise = db.relationship("Exercise", back_populates="workout_exercises", viewonly=True)
 
     @validates('reps', 'sets')
     def validate_metrics(self, key, value):
@@ -32,10 +32,13 @@ class WorkoutExercise(db.Model):
             raise ValueError(f"{key} must be an integer")
         if value < 0:
             raise ValueError(f"{key} must be non negative")
+        return value
+
     @validates('workout_id', 'exercise_id')
     def validate_fk(self, key, value):
         if value is None:
             raise ValueError("Key cannot be none")
+        return value
 
 
 class Workout(db.Model):
@@ -51,7 +54,7 @@ class Workout(db.Model):
     )
 
     workout_exercises = db.relationship("WorkoutExercise", back_populates="workout")
-    exercises = db.relationship("Exercise", secondary="workout_exercises")
+    exercises = db.relationship("Exercise", secondary="workout_exercises", back_populates="workouts")
 
     @validates('date')
     def validate_date(self, key, value):
@@ -69,7 +72,7 @@ class Exercise(db.Model):
     equipment_needed = db.Column(db.Boolean, nullable=False, default=False)
 
     workout_exercises = db.relationship("WorkoutExercise", back_populates="exercise")
-    workouts = db.relationship("Workout", secondary="workout_exercise", viewonly=True)
+    workouts = db.relationship("Workout", secondary="workout_exercises", back_populates="exercises")
 
 
 class WorkoutSchema(Schema):
@@ -95,11 +98,13 @@ class WorkoutExerciseSchema(Schema):
     def validate_reps(self, value):
         if value is not None and value < 0:
             raise ValidationError("Reps must be >= 0")
+        return value
         
     @marshmallow_validates('sets')
     def validate_sets(self, value):
         if value is not None and value < 0:
             raise ValidationError("Sets must be >= 0")
+        return value
     
     @post_load
     def check_metric_presence(self, data, **kwargs):
