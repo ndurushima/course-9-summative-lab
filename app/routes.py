@@ -46,3 +46,38 @@ def delete_workout(workout_id):
     db.session.delete(workout)
     db.session.commit()
     return jsonify({"message": "Workout deleted"}), 200
+
+
+
+@api_bp.get('/exercises')
+def list_exercises():
+    exercises = Exercise.query.order_by(Exercise.id.asc()).all()
+    data = ExerciseSchema(many=True).dump(exercises)
+    return jsonify(data), 200
+
+
+@api_bp.get('/exercises/<int:exercise_id>')
+def get_exercise(exercise_id):
+    exercise = Exercise.query.get_or_404(exercise_id)
+    data = exercise_detail_schema.dump(exercise)
+    return jsonify(data), 200
+
+
+@api_bp.post('/exercises')
+def create_exercise():
+    payload = request.get_json()
+    data = exercise_schema.load(payload)
+    e = Exercise(**data)
+    db.session.add(e)
+    db.session.commit()
+
+    return jsonify(workout_schema.dump(e)), 201
+
+
+@api_bp.delete('/exercises/<int:exercise_id>')
+def delete_exercise(exercise_id):
+    exercise = Exercise.query.get_or_404(exercise_id)
+
+    db.session.delete(exercise)
+    db.session.commit()
+    return jsonify({"message": "Exercise deleted"}), 200
